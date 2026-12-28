@@ -945,6 +945,151 @@ h1 {
   border-color: var(--line);
 }
 
+
+/* Goal editor */
+.goal-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  vertical-align: middle;
+}
+.goal-btn {
+  width: 28px; height: 28px;
+  border-radius: 8px;
+  border: 1.5px solid #E5D4A1;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+}
+.goal-btn:active { transform: scale(0.9); }
+
+/* Backup card */
+.backup-card {
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: 20px;
+  padding: 12px 14px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.backup-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.backup-title {
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: 16px;
+  color: var(--ink);
+  margin: 0;
+}
+.backup-status {
+  font-size: 12px;
+  color: var(--mint);
+  font-weight: 600;
+  min-height: 16px;
+}
+.backup-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.backup-btn {
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: var(--board);
+  color: var(--ink);
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: 15px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.backup-btn:active { transform: scale(0.96); }
+.backup-btn.primary {
+  background: var(--mint-bg);
+  color: var(--mint);
+  border-color: var(--mint);
+}
+
+/* Hanja 3-second quiz */
+.quiz-panel {
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 12px;
+  border: 1.5px solid #F0D4E0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+@media (prefers-color-scheme: dark) {
+  .quiz-panel { border-color: #543241; }
+}
+.quiz-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.quiz-glyph {
+  width: 62px; height: 62px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  background: var(--pink-bg);
+  border: 2px solid var(--pink);
+  display: grid;
+  place-items: center;
+  font-family: "Hahmlet", "Noto Serif KR", Georgia, serif;
+  font-size: 38px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1;
+}
+.quiz-opts {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.quiz-opt {
+  min-height: 40px;
+  border-radius: 11px;
+  border: 1.5px solid var(--line);
+  background: var(--board);
+  color: var(--ink);
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 4px 6px;
+}
+.quiz-opt:active { transform: scale(0.95); }
+.quiz-opt.right {
+  background: var(--mint-bg);
+  border-color: var(--mint);
+  color: var(--mint);
+}
+.quiz-opt.wrong {
+  background: var(--coral-bg);
+  border-color: var(--coral);
+  color: var(--coral);
+}
+.quiz-msg {
+  font-size: 13px;
+  color: var(--ink-sub);
+  font-weight: 600;
+  min-height: 18px;
+}
+
 /* Confetti layer */
 .confetti {
   position: fixed;
@@ -1047,6 +1192,17 @@ h1 {
         <audio class="rec-audio" id="recAudio" controls></audio>
       </div>
     </div>
+    <div class="quiz-panel" id="hanjaQuizPanel">
+      <div class="panel-top">
+        <span>3초 복습 퀴즈 · 이 한자는?</span>
+        <button class="mini-btn" id="quizNextBtn" type="button">다음 문제</button>
+      </div>
+      <div class="quiz-row">
+        <div class="quiz-glyph" id="quizGlyph">日</div>
+        <div class="quiz-opts" id="quizOpts"></div>
+      </div>
+      <div class="quiz-msg" id="quizMsg">알맞은 뜻과 소리를 골라 보세요!</div>
+    </div>
     <button class="hanja-stamp-btn" id="hanjaStampBtn" type="button">다 배웠어요! 오늘 한자 스티커 콕</button>
   </section>
 
@@ -1070,7 +1226,7 @@ h1 {
     <div class="sum-top">
       <div class="sum-text">
         <h2 class="sum-title">이번 달 완주 도전!</h2>
-        <div class="sum-count">모은 스티커 <strong id="monthCount">0</strong> / <span id="monthTarget">100</span>개 · 이번 주 <span id="weekCount">0</span>/42</div>
+        <div class="sum-count">모은 스티커 <strong id="monthCount">0</strong> / <span class="goal-ctrl"><button class="goal-btn" id="goalMinus" type="button" aria-label="목표 5 줄이기">−</button><span id="monthTarget">100</span><button class="goal-btn" id="goalPlus" type="button" aria-label="목표 5 늘리기">+</button></span>개 · 이번 주 <span id="weekCount">0</span>/42</div>
       </div>
       <div class="king-badge" id="kingBadge">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 17L3 7l5 4 4-6 4 6 5-4-2 10H5zm0 2h14v2H5v-2z"/></svg>
@@ -1081,6 +1237,18 @@ h1 {
     <div class="reward-row">
       <label class="reward-label" for="rewardInput">이번 달 보상 약속</label>
       <input class="reward-input" id="rewardInput" type="text" placeholder="예: 스티커 100개 모으면 가고 싶은 곳 놀러 가기!">
+    </div>
+  </section>
+
+  <section class="backup-card" aria-label="기록 백업">
+    <div class="backup-top">
+      <h2 class="backup-title">기록 백업 · 복원</h2>
+      <div class="backup-status" id="backupStatus"></div>
+    </div>
+    <div class="backup-btns">
+      <button class="backup-btn primary" id="exportBtn" type="button">파일로 저장(백업)</button>
+      <label class="backup-btn" for="importInput">백업 불러오기</label>
+      <input id="importInput" type="file" accept=".json,application/json" style="display:none">
     </div>
   </section>
 
@@ -1233,7 +1401,7 @@ h1 {
     }
     const target = Math.min(100, inMonthDays * 3); // gentle achievable goal (~60-93 or 100)
     // Show rounded 100 goal for full feel
-    const displayTarget = inMonthDays >= 30 ? 100 : 90;
+    const displayTarget = typeof getGoalTarget === 'function' ? getGoalTarget(curYear, curMonth) : (inMonthDays >= 30 ? 100 : 90);
 
     let weekCount = 0;
     const w = weeks[curWeekIdx];
@@ -1748,6 +1916,125 @@ h1 {
     renderTraceNumbers(HANJA_LIST[viewHanjaIdx][0]);
   };
   renderHanja();
+
+
+  // --- Custom monthly goal ---
+  function goalKey(y, m) {
+    return `g:${ymKey(y, m)}`;
+  }
+  function getGoalTarget(y, m) {
+    const saved = Number(localStorage.getItem(goalKey(y, m)));
+    if (saved >= 10 && saved <= 210) return saved;
+    const lastDay = new Date(y, m, 0).getDate();
+    return lastDay >= 30 ? 100 : 90;
+  }
+  document.getElementById("goalMinus").addEventListener("click", () => {
+    const next = Math.max(10, getGoalTarget(curYear, curMonth) - 5);
+    localStorage.setItem(goalKey(curYear, curMonth), String(next));
+    render();
+  });
+  document.getElementById("goalPlus").addEventListener("click", () => {
+    const next = Math.min(210, getGoalTarget(curYear, curMonth) + 5);
+    localStorage.setItem(goalKey(curYear, curMonth), String(next));
+    render();
+  });
+
+  // --- Backup export / import ---
+  const ALLOWED_PREFIXES = ["s:", "r:", "bk:", "g:"];
+  document.getElementById("exportBtn").addEventListener("click", () => {
+    const data = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && ALLOWED_PREFIXES.some((p) => k.startsWith(p))) {
+        data[k] = localStorage.getItem(k);
+      }
+    }
+    const payload = JSON.stringify({ app: "dana-sticker", exportedAt: todayStr, data }, null, 2);
+    const blob = new Blob([payload], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `dana-sticker-backup-${todayStr}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    document.getElementById("backupStatus").textContent = "백업 파일 저장됨!";
+  });
+
+  document.getElementById("importInput").addEventListener("change", (ev) => {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || "{}"));
+        const src = parsed && typeof parsed.data === "object" ? parsed.data : parsed;
+        let count = 0;
+        Object.keys(src || {}).forEach((k) => {
+          if (ALLOWED_PREFIXES.some((p) => k.startsWith(p)) && typeof src[k] === "string") {
+            localStorage.setItem(k, src[k]);
+            count++;
+          }
+        });
+        document.getElementById("backupStatus").textContent = `${count}개 항목 복원 완료!`;
+        render();
+        renderHanja();
+        renderBooks();
+      } catch (_) {
+        document.getElementById("backupStatus").textContent = "파일 형식을 확인해 주세요.";
+      }
+      ev.target.value = "";
+    };
+    reader.readAsText(file);
+  });
+
+  // --- Hanja 3-second review quiz ---
+  let quizAnswerIdx = 0;
+  let quizLocked = false;
+  function loadQuiz() {
+    quizLocked = false;
+    // Prefer learned characters (up to today), fallback to full list if early
+    const maxPool = Math.max(4, Math.min(HANJA_LIST.length, todayHanjaIdx + 1));
+    quizAnswerIdx = Math.floor(Math.random() * maxPool);
+    const optsIdx = [quizAnswerIdx];
+    while (optsIdx.length < 4) {
+      const r = Math.floor(Math.random() * Math.max(10, maxPool));
+      if (!optsIdx.includes(r)) optsIdx.push(r);
+    }
+    // Shuffle
+    for (let i = optsIdx.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [optsIdx[i], optsIdx[j]] = [optsIdx[j], optsIdx[i]];
+    }
+    const [ch, reading] = HANJA_LIST[quizAnswerIdx];
+    document.getElementById("quizGlyph").textContent = ch;
+    document.getElementById("quizMsg").textContent = "알맞은 뜻과 소리를 골라 보세요!";
+    const wrap = document.getElementById("quizOpts");
+    wrap.innerHTML = "";
+    optsIdx.forEach((idx) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "quiz-opt";
+      b.textContent = HANJA_LIST[idx][1];
+      b.addEventListener("click", () => {
+        if (quizLocked) return;
+        if (idx === quizAnswerIdx) {
+          quizLocked = true;
+          b.classList.add("right");
+          document.getElementById("quizMsg").textContent = `정답이에요! ${ch} (${reading}) — ${HANJA_LIST[idx][3]}`;
+          playChime();
+          burst(b);
+        } else {
+          b.classList.add("wrong");
+          document.getElementById("quizMsg").textContent = "아쉬워요! 다시 골라 보세요!";
+        }
+      });
+      wrap.appendChild(b);
+    });
+  }
+  document.getElementById("quizNextBtn").addEventListener("click", loadQuiz);
+  loadQuiz();
 
 })();
 </script>
