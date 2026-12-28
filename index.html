@@ -617,6 +617,150 @@ h1 {
   border: 2px solid var(--pink);
 }
 
+
+/* Reading log card */
+.book-card {
+  background: var(--sun-bg);
+  border: 2px solid #ECCE7C;
+  border-radius: 22px;
+  padding: 14px 16px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  .book-card { border-color: #7D6424; }
+}
+.book-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.book-title {
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: 18px;
+  color: var(--sun);
+  margin: 0;
+}
+.book-count {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-sub);
+}
+.book-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 12px;
+  border: 1.5px solid #ECD8A4;
+}
+@media (prefers-color-scheme: dark) {
+  .book-form { border-color: #6B5B30; }
+}
+.book-input {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: var(--board);
+  color: var(--ink);
+  font-family: Pretendard, sans-serif;
+  font-size: 15px;
+  padding: 9px 12px;
+  outline: none;
+}
+.book-input:focus { border-color: var(--sun); }
+.book-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.book-stars {
+  display: flex;
+  gap: 2px;
+}
+.star-pick {
+  width: 36px; height: 36px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  color: #D9CFC0;
+  transition: transform 0.1s ease;
+}
+.star-pick:active { transform: scale(0.86); }
+.star-pick.on { color: #F5B425; }
+.book-add-btn {
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 12px;
+  border: none;
+  background: var(--sun);
+  color: #FFFFFF;
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: 16px;
+  cursor: pointer;
+}
+.book-add-btn:active { transform: scale(0.96); }
+.book-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+.book-empty {
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink-sub);
+  padding: 10px 4px;
+}
+.book-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+}
+.book-item-main { min-width: 0; flex: 1; }
+.book-item-title {
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: 16px;
+  color: var(--ink);
+  word-break: break-word;
+}
+.book-item-sub {
+  font-size: 12px;
+  color: var(--ink-sub);
+  margin-top: 2px;
+  word-break: break-word;
+}
+.book-del {
+  width: 34px; height: 34px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--board);
+  color: var(--ink-sub);
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.book-del:active { background: var(--coral-bg); color: var(--coral); }
+
 /* Confetti layer */
 .confetti {
   position: fixed;
@@ -687,6 +831,22 @@ h1 {
       </div>
     </div>
     <button class="hanja-stamp-btn" id="hanjaStampBtn" type="button">다 배웠어요! 오늘 한자 스티커 콕</button>
+  </section>
+
+  <section class="book-card" aria-label="읽은 책 기록장">
+    <div class="book-head">
+      <h2 class="book-title">읽은 책 기록장</h2>
+      <div class="book-count" id="bookMonthCount">이번 달 0권</div>
+    </div>
+    <form class="book-form" id="bookForm">
+      <input class="book-input" id="bookTitleInput" type="text" maxlength="60" placeholder="읽은 책 제목을 적어 주세요" required>
+      <input class="book-input" id="bookNoteInput" type="text" maxlength="80" placeholder="재미있었던 장면 한 줄 (선택)">
+      <div class="book-meta-row">
+        <div class="book-stars" id="bookStars" role="group" aria-label="재미 별점"></div>
+        <button class="book-add-btn" id="bookAddBtn" type="submit">기록 + 스티커 콕</button>
+      </div>
+    </form>
+    <div class="book-list" id="bookList"></div>
   </section>
 
   <section class="summary" aria-label="이번 달 완주 현황">
@@ -980,6 +1140,7 @@ h1 {
     ri.value = localStorage.getItem(rewardKey(curYear, curMonth)) || "";
 
     updateSummary(weeks);
+    if (typeof renderBooks === 'function') renderBooks();
   }
 
   document.getElementById("prevMonth").addEventListener("click", () => {
@@ -1072,6 +1233,123 @@ h1 {
   });
 
   renderHanja();
+
+  // --- Reading log ---
+  let bookRating = 5;
+  const STAR_SVG = `<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1L12 2z"/></svg>`;
+
+  function renderBookStars() {
+    const wrap = document.getElementById("bookStars");
+    wrap.innerHTML = "";
+    for (let i = 1; i <= 5; i++) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "star-pick" + (i <= bookRating ? " on" : "");
+      b.setAttribute("aria-label", `별 ${i}개`);
+      b.innerHTML = STAR_SVG;
+      b.addEventListener("click", () => {
+        bookRating = i;
+        renderBookStars();
+      });
+      wrap.appendChild(b);
+    }
+  }
+
+  function loadBooks() {
+    const items = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("bk:")) {
+        try {
+          const obj = JSON.parse(localStorage.getItem(k) || "{}");
+          if (obj && obj.title) items.push({ key: k, ...obj });
+        } catch (_) {}
+      }
+    }
+    items.sort((a, b) => (b.date || "").localeCompare(a.date || "") || b.key.localeCompare(a.key));
+    return items;
+  }
+
+  function renderBooks() {
+    const list = document.getElementById("bookList");
+    const items = loadBooks();
+    const ym = ymKey(curYear, curMonth);
+    const monthBooks = items.filter((it) => (it.date || "").startsWith(ym));
+    document.getElementById("bookMonthCount").textContent = `이번 달 ${monthBooks.length}권 · 전체 ${items.length}권`;
+
+    list.innerHTML = "";
+    if (!items.length) {
+      const empty = document.createElement("div");
+      empty.className = "book-empty";
+      empty.textContent = "아직 기록한 책이 없어요. 첫 책을 적어 보세요!";
+      list.appendChild(empty);
+      return;
+    }
+
+    items.forEach((it) => {
+      const row = document.createElement("div");
+      row.className = "book-item";
+
+      const main = document.createElement("div");
+      main.className = "book-item-main";
+
+      const t = document.createElement("div");
+      t.className = "book-item-title";
+      t.textContent = it.title;
+
+      const s = document.createElement("div");
+      s.className = "book-item-sub";
+      const starsStr = "★".repeat(Math.max(1, Math.min(5, Number(it.stars) || 5)));
+      s.textContent = `${it.date || ""} · ${starsStr}` + (it.note ? ` · ${it.note}` : "");
+
+      main.appendChild(t);
+      main.appendChild(s);
+
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "book-del";
+      del.setAttribute("aria-label", "기록 지우기");
+      del.textContent = "×";
+      del.addEventListener("click", () => {
+        localStorage.removeItem(it.key);
+        renderBooks();
+      });
+
+      row.appendChild(main);
+      row.appendChild(del);
+      list.appendChild(row);
+    });
+  }
+
+  document.getElementById("bookForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const titleEl = document.getElementById("bookTitleInput");
+    const noteEl = document.getElementById("bookNoteInput");
+    const title = titleEl.value.trim();
+    if (!title) return;
+    const note = noteEl.value.trim();
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    const rec = { title, note, stars: bookRating, date: todayStr };
+    localStorage.setItem("bk:" + id, JSON.stringify(rec));
+
+    titleEl.value = "";
+    noteEl.value = "";
+    bookRating = 5;
+    renderBookStars();
+
+    // Auto-stamp today's reading sticker!
+    const rk = cellKey(todayStr, "read");
+    if (!localStorage.getItem(rk)) {
+      localStorage.setItem(rk, chosenStamp);
+      render();
+    }
+    playChime();
+    burst(document.getElementById("bookAddBtn"));
+    renderBooks();
+  });
+
+  renderBookStars();
+  renderBooks();
 
 })();
 </script>
