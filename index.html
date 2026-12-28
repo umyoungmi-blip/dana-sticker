@@ -1226,7 +1226,7 @@ h1 {
     <div class="sum-top">
       <div class="sum-text">
         <h2 class="sum-title">이번 달 완주 도전!</h2>
-        <div class="sum-count">모은 스티커 <strong id="monthCount">0</strong> / <span class="goal-ctrl"><button class="goal-btn" id="goalMinus" type="button" aria-label="목표 5 줄이기">−</button><span id="monthTarget">100</span><button class="goal-btn" id="goalPlus" type="button" aria-label="목표 5 늘리기">+</button></span>개 · 이번 주 <span id="weekCount">0</span>/42</div>
+        <div class="sum-count">모은 스티커 <strong id="monthCount">0</strong> / <span id="monthTarget">100</span>개 · 이번 주 <span id="weekCount">0</span>/42</div>
       </div>
       <div class="king-badge" id="kingBadge">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 17L3 7l5 4 4-6 4 6 5-4-2 10H5zm0 2h14v2H5v-2z"/></svg>
@@ -1401,7 +1401,7 @@ h1 {
     }
     const target = Math.min(100, inMonthDays * 3); // gentle achievable goal (~60-93 or 100)
     // Show rounded 100 goal for full feel
-    const displayTarget = typeof getGoalTarget === 'function' ? getGoalTarget(curYear, curMonth) : (inMonthDays >= 30 ? 100 : 90);
+    const displayTarget = inMonthDays >= 30 ? 100 : 90;
 
     let weekCount = 0;
     const w = weeks[curWeekIdx];
@@ -1917,27 +1917,6 @@ h1 {
   };
   renderHanja();
 
-
-  // --- Custom monthly goal ---
-  function goalKey(y, m) {
-    return `g:${ymKey(y, m)}`;
-  }
-  function getGoalTarget(y, m) {
-    const saved = Number(localStorage.getItem(goalKey(y, m)));
-    if (saved >= 10 && saved <= 210) return saved;
-    const lastDay = new Date(y, m, 0).getDate();
-    return lastDay >= 30 ? 100 : 90;
-  }
-  document.getElementById("goalMinus").addEventListener("click", () => {
-    const next = Math.max(10, getGoalTarget(curYear, curMonth) - 5);
-    localStorage.setItem(goalKey(curYear, curMonth), String(next));
-    render();
-  });
-  document.getElementById("goalPlus").addEventListener("click", () => {
-    const next = Math.min(210, getGoalTarget(curYear, curMonth) + 5);
-    localStorage.setItem(goalKey(curYear, curMonth), String(next));
-    render();
-  });
 
   // --- Backup export / import ---
   const ALLOWED_PREFIXES = ["s:", "r:", "bk:", "g:"];
