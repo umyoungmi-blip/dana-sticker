@@ -761,6 +761,169 @@ h1 {
 }
 .book-del:active { background: var(--coral-bg); color: var(--coral); }
 
+
+/* Hanja stroke guide + tracing pad + voice recorder */
+.hanja-stroke-box {
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 10px 12px;
+  border: 1.5px solid #F0D4E0;
+  font-size: 13px;
+  color: var(--ink);
+  line-height: 1.45;
+  word-break: keep-all;
+}
+@media (prefers-color-scheme: dark) {
+  .hanja-stroke-box { border-color: #543241; }
+}
+.hanja-stroke-badge {
+  display: inline-block;
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: 13px;
+  color: #FFFFFF;
+  background: var(--pink);
+  border-radius: 99px;
+  padding: 2px 9px;
+  margin-right: 6px;
+}
+.hanja-tools-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+@media (min-width: 520px) {
+  .hanja-tools-row { grid-template-columns: 1fr 1fr; }
+}
+.trace-panel {
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 10px;
+  border: 1.5px solid #F0D4E0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+@media (prefers-color-scheme: dark) {
+  .trace-panel { border-color: #543241; }
+}
+.panel-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: 14px;
+  color: var(--ink-sub);
+}
+.mini-btn {
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1.5px solid #E3B8CB;
+  background: var(--pink-bg);
+  color: var(--pink);
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+}
+.mini-btn:active { transform: scale(0.94); }
+.trace-canvas-wrap {
+  position: relative;
+  width: 180px; height: 180px;
+  border-radius: 16px;
+  border: 2px dashed var(--pink);
+  background: #FFFDFB;
+  overflow: hidden;
+  touch-action: none;
+}
+.trace-guide-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, transparent 49.5%, rgba(209,101,143,0.22) 49.5%, rgba(209,101,143,0.22) 50.5%, transparent 50.5%),
+    linear-gradient(to bottom, transparent 49.5%, rgba(209,101,143,0.22) 49.5%, rgba(209,101,143,0.22) 50.5%, transparent 50.5%);
+}
+.trace-guide-char {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: "Hahmlet", "Noto Serif KR", Georgia, serif;
+  font-size: 126px;
+  color: rgba(209, 101, 143, 0.22);
+  pointer-events: none;
+  user-select: none;
+  line-height: 1;
+}
+#traceCanvas {
+  position: relative;
+  width: 180px; height: 180px;
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+}
+.rec-panel {
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 12px;
+  border: 1.5px solid #F0D4E0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+@media (prefers-color-scheme: dark) {
+  .rec-panel { border-color: #543241; }
+}
+.rec-status {
+  font-size: 13px;
+  color: var(--ink-sub);
+  line-height: 1.4;
+  min-height: 36px;
+}
+.rec-status.recording {
+  color: #D94343;
+  font-weight: 700;
+}
+.rec-btns {
+  display: flex;
+  gap: 8px;
+}
+.rec-btn {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 12px;
+  border: none;
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: 15px;
+  cursor: pointer;
+}
+.rec-btn:active { transform: scale(0.96); }
+.rec-start {
+  background: #FF6B6B;
+  color: #FFFFFF;
+}
+.rec-start.recording {
+  background: #3B332B;
+  color: #FFD85C;
+}
+.rec-play {
+  background: var(--pink-bg);
+  color: var(--pink);
+  border: 2px solid var(--pink);
+}
+.rec-play:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.rec-audio {
+  width: 100%;
+  height: 36px;
+  display: none;
+}
+
 /* Confetti layer */
 .confetti {
   position: fixed;
@@ -828,6 +991,35 @@ h1 {
         <div class="hanja-reading" id="hanjaReading">날 일</div>
         <div class="hanja-tip" id="hanjaTip"></div>
         <div class="hanja-words" id="hanjaWords"></div>
+      </div>
+    </div>
+    <div class="hanja-stroke-box" id="hanjaStrokeBox">
+      <span class="hanja-stroke-badge" id="hanjaStrokeCount">총 4획</span>
+      <span id="hanjaStrokeOrder"></span>
+    </div>
+    <div class="hanja-tools-row">
+      <div class="trace-panel">
+        <div class="panel-top">
+          <span>손가락 따라 쓰기</span>
+          <button class="mini-btn" id="traceClearBtn" type="button">지우기</button>
+        </div>
+        <div class="trace-canvas-wrap">
+          <div class="trace-guide-lines"></div>
+          <div class="trace-guide-char" id="traceGuideChar">日</div>
+          <canvas id="traceCanvas" width="360" height="360"></canvas>
+        </div>
+      </div>
+      <div class="rec-panel">
+        <div class="panel-top">
+          <span>읽고 녹음하기</span>
+          <span id="recBadge">대기</span>
+        </div>
+        <div class="rec-status" id="recStatus">버튼을 누르고 한자와 낱말을 소리 내어 읽어 보세요!</div>
+        <div class="rec-btns">
+          <button class="rec-btn rec-start" id="recToggleBtn" type="button">녹음</button>
+          <button class="rec-btn rec-play" id="recPlayBtn" type="button" disabled>다시 듣기</button>
+        </div>
+        <audio class="rec-audio" id="recAudio" controls></audio>
       </div>
     </div>
     <button class="hanja-stamp-btn" id="hanjaStampBtn" type="button">다 배웠어요! 오늘 한자 스티커 콕</button>
@@ -1350,6 +1542,153 @@ h1 {
 
   renderBookStars();
   renderBooks();
+
+
+  // --- Hanja Stroke Order + Finger Tracing + Voice Recorder ---
+  const HANJA_STROKES = {"日": [4, "① 왼쪽 세로 → ② 위·오른쪽 ㄱ → ③ 가운데 가로 → ④ 맨 아래 막기"], "月": [4, "① 왼쪽 삐침 → ② 위·오른쪽 꺾기 → ③ 안쪽 가로 위 → ④ 안쪽 가로 아래"], "火": [4, "① 왼쪽 점 → ② 오른쪽 짧은 삐침 → ③ 가운데 큰 삐침 → ④ 오른쪽 파임"], "水": [4, "① 가운데 세로(갈고리) → ② 왼쪽 ㄱ → ③ 오른쪽 위 삐침 → ④ 오른쪽 아래 파임"], "木": [4, "① 가로 쭉 → ② 가운데 세로 → ③ 왼쪽 삐침 → ④ 오른쪽 파임"], "金": [8, "①② 지붕(人) → ③④ 가로 두 줄 → ⑤ 가운데 세로 → ⑥⑦ 양쪽 점 → ⑧ 맨 아래 가로"], "土": [3, "① 짧은 가로 → ② 가운데 세로 → ③ 긴 바닥 가로"], "山": [3, "① 가운데 긴 세로 → ② 왼쪽 세로+아래 가로 → ③ 오른쪽 세로"], "川": [3, "① 왼쪽 굽은 세로 → ② 가운데 짧은 세로 → ③ 오른쪽 긴 세로"], "一": [1, "① 왼쪽에서 오른쪽으로 반듯하게 쭉!"], "二": [2, "① 위 짧은 가로 → ② 아래 긴 가로"], "三": [3, "① 위 가로 → ② 가운데 짧은 가로 → ③ 아래 긴 가로"], "四": [5, "① 왼쪽 세로 → ② 위·오른쪽 → ③④ 안쪽 삐침·꺾기 → ⑤ 맨 아래 닫기"], "五": [4, "① 위 가로 → ② 가운데 비스듬 세로 → ③ 가로·오른쪽 세로 → ④ 맨 아래 가로"], "六": [4, "① 맨 위 점 → ② 가로 → ③ 왼쪽 다리 → ④ 오른쪽 다리"], "七": [2, "① 비스듬 가로 → ② 세로 내려와 오른쪽으로 구부리기"], "八": [2, "① 왼쪽으로 삐치기 → ② 오른쪽으로 벌려 내리기"], "九": [2, "① 왼쪽으로 굽은 삐침 → ② 가로 후 내려가 위로 살짝 갈고리"], "十": [2, "① 가로 먼저 → ② 위에서 아래로 세로 쭉"], "人": [2, "① 왼쪽 삐침 → ② 오른쪽 파임"], "大": [3, "① 가로 먼저 → ② 가운데 삐침 → ③ 오른쪽 파임"], "小": [3, "① 가운데 세로(갈고리) → ② 왼쪽 점 → ③ 오른쪽 점"], "中": [4, "① 왼쪽 세로 → ② 위·오른쪽 → ③ 아래 닫기 → ④ 가운데 세로 꿰뚫기"], "上": [3, "① 위 세로 먼저 → ② 오른쪽 짧은 가로 → ③ 맨 아래 긴 가로"], "下": [3, "① 맨 위 긴 가로 → ② 가운데 세로 → ③ 오른쪽 짧은 점"], "口": [3, "① 왼쪽 세로 → ② 위·오른쪽 → ③ 맨 아래 왼쪽→오른쪽 닫기"], "目": [5, "① 왼쪽 세로 → ② 위·오른쪽 → ③④ 안쪽 가로 두 줄 → ⑤ 맨 아래 닫기"], "耳": [6, "① 위 가로 → ② 왼쪽 세로 → ③④ 안쪽 가로 → ⑤ 맨 아래 가로 → ⑥ 오른쪽 긴 세로"], "手": [4, "① 맨 위 짧은 삐침 → ②③ 가로 두 줄 → ④ 가운데 세로(갈고리)"], "足": [7, "①~③ 입(口) 먼저 → ④ 아래 세로 → ⑤ 짧은 가로 → ⑥ 왼쪽 삐침 → ⑦ 오른쪽 파임"], "王": [4, "① 위 가로 → ② 가운데 가로 → ③ 가운데 세로 → ④ 맨 아래 긴 가로"], "女": [3, "① 꺾은 삐침 → ② 오른쪽 위에서 아래로 삐침 → ③ 맨 위 가로 쭉"], "男": [7, "①~⑤ 위 밭(田) 먼저 쓰고 → ⑥⑦ 아래 힘(力)"], "父": [4, "①② 위쪽 양옆 짧은 점 → ③ 왼쪽 삐침 → ④ 오른쪽 파임"], "母": [5, "① 왼쪽·아래 → ② 위·오른쪽 → ③ 위 점 → ④ 아래 점 → ⑤ 가운데 가로"], "子": [3, "① 위 ㄱ → ② 가운데 세로(갈고리) → ③ 가운데 가로 쭉"], "兄": [5, "①~③ 위 입(口) 먼저 → ④ 왼쪽 다리 → ⑤ 오른쪽 굽은 다리"], "弟": [7, "①② 위 뿔 → ③~⑤ 활 모양 → ⑥ 가운데 세로 → ⑦ 왼쪽 삐침"], "先": [6, "①~④ 위쪽 삐침·가로·세로·가로 → ⑤ 왼쪽 다리 → ⑥ 오른쪽 굽은 다리"], "生": [5, "① 왼쪽 삐침 → ② 위 가로 → ③ 가운데 가로 → ④ 세로 → ⑤ 맨 아래 긴 가로"], "學": [16, "위쪽(양손 모양) → 가운데 지붕(冖) → 맨 아래 아들(子) 순서로 써요"], "校": [10, "①~④ 왼쪽 나무(木) 먼저 → ⑤~⑩ 오른쪽 교(交) 위에서 아래로"], "室": [9, "①~③ 위 지붕(宀) → ④~⑨ 아래 이를(至) 위에서 아래로"], "門": [8, "①~④ 왼쪽 문짝 먼저 → ⑤~⑧ 오른쪽 문짝 나중에"], "東": [8, "① 위 가로 → ②~⑤ 가운데 해(日) → ⑥ 가운데 세로 → ⑦⑧ 양쪽 삐침·파임"], "西": [6, "① 위 가로 → ② 왼쪽 세로 → ③ 위·오른쪽 → ④⑤ 안쪽 두 획 → ⑥ 맨 아래 닫기"], "南": [9, "①② 위 십(十) → ③④ 큰 틀 → ⑤~⑨ 안쪽 위에서 아래로"], "北": [5, "①~③ 왼쪽(가로·세로·가로) 먼저 → ④⑤ 오른쪽(삐침·굽은 획)"], "國": [11, "①② 바깥 큰 네모(위·왼쪽·오른쪽) → ③~⑩ 안쪽 먼저 → ⑪ 맨 아래 닫기"], "韓": [17, "왼쪽 윗부분·가운데 해(日)·아랫부분 → 오른쪽 위·아래 순서로 써요"]};
+  const traceCanvas = document.getElementById("traceCanvas");
+  const tctx = traceCanvas.getContext("2d");
+  tctx.strokeStyle = "#3B332B";
+  tctx.lineWidth = 16;
+  tctx.lineCap = "round";
+  tctx.lineJoin = "round";
+  let drawing = false;
+
+  function clearTrace() {
+    tctx.clearRect(0, 0, traceCanvas.width, traceCanvas.height);
+  }
+  function getCanvasPos(e) {
+    const rect = traceCanvas.getBoundingClientRect();
+    const scaleX = traceCanvas.width / rect.width;
+    const scaleY = traceCanvas.height / rect.height;
+    return {
+      x: (e.clientX - rect.left) * scaleX,
+      y: (e.clientY - rect.top) * scaleY,
+    };
+  }
+  traceCanvas.addEventListener("pointerdown", (e) => {
+    drawing = true;
+    traceCanvas.setPointerCapture(e.pointerId);
+    const p = getCanvasPos(e);
+    tctx.beginPath();
+    tctx.moveTo(p.x, p.y);
+    tctx.lineTo(p.x + 0.1, p.y + 0.1);
+    tctx.stroke();
+  });
+  traceCanvas.addEventListener("pointermove", (e) => {
+    if (!drawing) return;
+    const p = getCanvasPos(e);
+    tctx.lineTo(p.x, p.y);
+    tctx.stroke();
+  });
+  function endTrace() { drawing = false; }
+  traceCanvas.addEventListener("pointerup", endTrace);
+  traceCanvas.addEventListener("pointercancel", endTrace);
+  document.getElementById("traceClearBtn").addEventListener("click", clearTrace);
+
+  // Voice Recorder (per-character in-memory session audio)
+  const recUrls = {};
+  let mediaRecorder = null;
+  let recChunks = [];
+  let recStream = null;
+  let isRecording = false;
+  const recBtn = document.getElementById("recToggleBtn");
+  const playBtn = document.getElementById("recPlayBtn");
+  const recStatus = document.getElementById("recStatus");
+  const recBadge = document.getElementById("recBadge");
+  const recAudio = document.getElementById("recAudio");
+
+  function syncRecUI() {
+    const ch = HANJA_LIST[viewHanjaIdx][0];
+    const url = recUrls[ch];
+    if (isRecording) {
+      recBtn.textContent = "멈추기";
+      recBtn.classList.add("recording");
+      recBadge.textContent = "녹음 중";
+      recStatus.classList.add("recording");
+      recStatus.textContent = `지금 "${HANJA_LIST[viewHanjaIdx][1]}" 읽어 보세요!`;
+      playBtn.disabled = true;
+    } else {
+      recBtn.textContent = "녹음";
+      recBtn.classList.remove("recording");
+      recBadge.textContent = url ? "녹음됨" : "대기";
+      recStatus.classList.remove("recording");
+      if (url) {
+        recStatus.textContent = "녹음 완료! ‘다시 듣기’를 눌러 들어 보세요.";
+        playBtn.disabled = false;
+        recAudio.src = url;
+        recAudio.style.display = "block";
+      } else {
+        recStatus.textContent = "버튼을 누르고 한자와 낱말을 소리 내어 읽어 보세요!";
+        playBtn.disabled = true;
+        recAudio.style.display = "none";
+      }
+    }
+  }
+
+  recBtn.addEventListener("click", async () => {
+    if (isRecording && mediaRecorder) {
+      mediaRecorder.stop();
+      return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+      recStatus.textContent = "이 화면에서는 마이크를 쓸 수 없어요. 크롬 웹앱에서 녹음해 보세요!";
+      recBadge.textContent = "안내";
+      return;
+    }
+    try {
+      recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      recChunks = [];
+      mediaRecorder = new MediaRecorder(recStream);
+      const targetChar = HANJA_LIST[viewHanjaIdx][0];
+      mediaRecorder.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) recChunks.push(ev.data);
+      };
+      mediaRecorder.onstop = () => {
+        isRecording = false;
+        if (recStream) {
+          recStream.getTracks().forEach((t) => t.stop());
+          recStream = null;
+        }
+        if (recChunks.length) {
+          const blob = new Blob(recChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+          if (recUrls[targetChar]) URL.revokeObjectURL(recUrls[targetChar]);
+          recUrls[targetChar] = URL.createObjectURL(blob);
+          playChime();
+        }
+        syncRecUI();
+      };
+      isRecording = true;
+      mediaRecorder.start();
+      syncRecUI();
+    } catch (err) {
+      isRecording = false;
+      recStatus.textContent = "마이크 권한이 없거나 차단되었어요. 브라우저 설정에서 허용해 주세요!";
+      recBadge.textContent = "차단";
+    }
+  });
+
+  playBtn.addEventListener("click", () => {
+    const ch = HANJA_LIST[viewHanjaIdx][0];
+    const url = recUrls[ch];
+    if (!url) return;
+    recAudio.src = url;
+    recAudio.play().catch(() => {});
+  });
+
+  // Wrap renderHanja to also update stroke guide, tracing char, and recorder UI
+  const _origRenderHanja = renderHanja;
+  renderHanja = function() {
+    _origRenderHanja();
+    const ch = HANJA_LIST[viewHanjaIdx][0];
+    const st = HANJA_STROKES[ch] || [0, "천천히 모양을 보고 따라 써 보세요."];
+    document.getElementById("hanjaStrokeCount").textContent = `총 ${st[0]}획`;
+    document.getElementById("hanjaStrokeOrder").textContent = st[1];
+    document.getElementById("traceGuideChar").textContent = ch;
+    clearTrace();
+    syncRecUI();
+  };
+  renderHanja();
 
 })();
 </script>

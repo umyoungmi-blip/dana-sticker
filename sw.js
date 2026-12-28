@@ -1,5 +1,5 @@
 /* 단아의 공부 스티커판 — offline-first cache service worker */
-const CACHE_NAME = "dana-sticker-v4";
+const CACHE_NAME = "dana-sticker-v5";
 const CORE_ASSETS = [
   "./",
   "./index.html",
