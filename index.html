@@ -507,6 +507,116 @@ h1 {
   font-weight: 500;
 }
 
+
+/* Daily Hanja card */
+.hanja-card {
+  background: var(--pink-bg);
+  border: 2px solid #ECC2D4;
+  border-radius: 22px;
+  padding: 14px 16px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  .hanja-card { border-color: #6B3C50; }
+}
+.hanja-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.hanja-title {
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: 18px;
+  color: var(--pink);
+  margin: 0;
+}
+.hanja-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.hanja-nav-btn {
+  min-width: 38px; height: 34px;
+  border-radius: 10px;
+  border: 1.5px solid #E3B8CB;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: 13px;
+  padding: 0 8px;
+  cursor: pointer;
+}
+.hanja-nav-btn:active { transform: scale(0.93); }
+@media (prefers-color-scheme: dark) {
+  .hanja-nav-btn { border-color: #6B3C50; }
+}
+.hanja-body {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--surface);
+  border-radius: 18px;
+  padding: 12px 14px;
+  border: 1.5px solid #F0D4E0;
+}
+@media (prefers-color-scheme: dark) {
+  .hanja-body { border-color: #543241; }
+}
+.hanja-glyph-box {
+  width: 82px; height: 82px;
+  flex-shrink: 0;
+  border-radius: 18px;
+  background: var(--pink-bg);
+  border: 2px dashed var(--pink);
+  display: grid;
+  place-items: center;
+  font-family: "Hahmlet", "Noto Serif KR", Georgia, serif;
+  font-size: 50px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1;
+}
+.hanja-info { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.hanja-reading {
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: 22px;
+  color: var(--pink);
+  line-height: 1.15;
+}
+.hanja-tip {
+  font-size: 13.5px;
+  color: var(--ink);
+  line-height: 1.4;
+  word-break: keep-all;
+}
+.hanja-words {
+  font-size: 12.5px;
+  color: var(--ink-sub);
+  font-weight: 600;
+  word-break: keep-all;
+}
+.hanja-stamp-btn {
+  min-height: 44px;
+  border-radius: 14px;
+  border: none;
+  background: var(--pink);
+  color: #FFFFFF;
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: 16px;
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.15s ease;
+}
+.hanja-stamp-btn:active { transform: scale(0.97); }
+.hanja-stamp-btn.done {
+  background: var(--surface);
+  color: var(--pink);
+  border: 2px solid var(--pink);
+}
+
 /* Confetti layer */
 .confetti {
   position: fixed;
@@ -557,6 +667,26 @@ h1 {
   <section class="tray" aria-label="스티커 고르기">
     <div class="tray-title">도장 고르기</div>
     <div class="stamps" id="stampTray"></div>
+  </section>
+
+  <section class="hanja-card" aria-label="오늘의 한자">
+    <div class="hanja-head">
+      <h2 class="hanja-title" id="hanjaHeading">오늘의 한자 · 1/50</h2>
+      <div class="hanja-nav">
+        <button class="hanja-nav-btn" id="hanjaPrev" type="button" aria-label="이전 한자">‹</button>
+        <button class="hanja-nav-btn" id="hanjaToday" type="button">오늘</button>
+        <button class="hanja-nav-btn" id="hanjaNext" type="button" aria-label="다음 한자">›</button>
+      </div>
+    </div>
+    <div class="hanja-body">
+      <div class="hanja-glyph-box" id="hanjaGlyph">日</div>
+      <div class="hanja-info">
+        <div class="hanja-reading" id="hanjaReading">날 일</div>
+        <div class="hanja-tip" id="hanjaTip"></div>
+        <div class="hanja-words" id="hanjaWords"></div>
+      </div>
+    </div>
+    <button class="hanja-stamp-btn" id="hanjaStampBtn" type="button">다 배웠어요! 오늘 한자 스티커 콕</button>
   </section>
 
   <section class="summary" aria-label="이번 달 완주 현황">
@@ -838,6 +968,7 @@ h1 {
             setTimeout(() => btn.classList.remove("pop"), 380);
           }
           updateSummary(weeks);
+          if (typeof renderHanja === 'function') renderHanja();
         });
         cell.appendChild(btn);
         grid.appendChild(cell);
@@ -882,6 +1013,66 @@ h1 {
   renderSoundIcon();
   renderStampTray();
   render();
+
+  // --- Daily Hanja (8급 50자) ---
+  const HANJA_LIST = [["日", "날 일", "둥근 해가 창문으로 쏙 들어온 모양이에요.", "일요일 · 생일 · 하루"], ["月", "달 월", "밤하늘에 뜬 반짝이는 초승달 모양이에요.", "월요일 · 정월 · 달력"], ["火", "불 화", "타닥타닥 타오르는 모닥불 모양이에요.", "화요일 · 불꽃 · 화재"], ["水", "물 수", "졸졸졸 흘러가는 시냇물 모양이에요.", "수요일 · 수박 · 홍수"], ["木", "나무 목", "가지와 뿌리가 쭉 뻗은 나무 모양이에요.", "목요일 · 나무 · 목재"], ["金", "쇠 금", "땅속에서 반짝이는 금을 캐는 모양이에요.", "금요일 · 황금 · 금메달"], ["土", "흙 토", "흙을 볼록하게 쌓아 올린 땅 모양이에요.", "토요일 · 토양 · 국토"], ["山", "뫼 산", "뾰족한 산봉우리 세 개가 나란히 서 있어요.", "산 · 등산 · 화산"], ["川", "내 천", "물줄기 세 개가 나란히 흘러가는 시냇물이에요.", "시내 · 하천 · 산천"], ["一", "한 일", "손가락 하나를 옆으로 쭉 편 모양이에요.", "일요일 · 제일 · 하나"], ["二", "두 이", "짧은 막대기와 긴 막대기가 두 줄이에요.", "이월 · 이학년 · 둘"], ["三", "석 삼", "가로줄이 세 개 나란히 그려져 있어요.", "삼월 · 삼각형 · 셋"], ["四", "넉 사", "네모 창문 안에 커튼이 드리워진 모양이에요.", "사월 · 사계절 · 넷"], ["五", "다섯 오", "위아래 선 사이에 숫자가 쏙 엇갈려 있어요.", "오월 · 오감 · 다섯"], ["六", "여섯 육", "모자 쓴 사람이 두 다리로 튼튼히 서 있어요.", "육월 · 육면체 · 여섯"], ["七", "일곱 칠", "칼로 쓱 잘라 꺾인 모양이 숫자 7 같아요.", "칠월 · 칠성 · 일곱"], ["八", "여덟 팔", "양쪽으로 팔을 벌려 나란히 갈라진 모양이에요.", "팔월 · 팔방 · 여덟"], ["九", "아홉 구", "팔꿈치를 구부려 쭉 내민 모양이에요.", "구월 · 구구단 · 아홉"], ["十", "열 십", "가로와 세로가 만나 반듯한 더하기 모양이에요.", "십월 · 십자 · 열"], ["人", "사람 인", "두 다리로 걷는 사람의 옆모습이에요.", "인사 · 한국인 · 인기"], ["大", "큰 대", "사람이 팔다리를 크게 쭉 벌린 모양이에요.", "대문 · 대왕 · 대형"], ["小", "작을 소", "작은 알갱이 세 개가 톡톡 떨어져 있어요.", "소형 · 소식 · 최소"], ["中", "가운데 중", "네모 표적의 한가운데를 콕 뚫은 모양이에요.", "중심 · 중앙 · 한가운데"], ["上", "위 상", "땅 선 위로 기준 막대가 쏙 올라가 있어요.", "이상 · 상승 · 옥상"], ["下", "아래 하", "땅 선 아래로 기준 막대가 쏙 내려가 있어요.", "이하 · 지하 · 하교"], ["口", "입 구", "아~ 하고 크게 벌린 입 모양이에요.", "입구 · 출구 · 식구"], ["目", "눈 목", "사람의 눈동자를 세로로 세운 모양이에요.", "목표 · 제목 · 주목"], ["耳", "귀 이", "옆에서 본 귀의 곡선 모양이에요.", "귀 · 이목구비 · 이비인후과"], ["手", "손 수", "다섯 손가락을 쫙 편 손 모양이에요.", "박수 · 수건 · 가수"], ["足", "발 족", "무릎 아래 발과 발가락이 보이는 모양이에요.", "만족 · 족구 · 양발"], ["王", "임금 왕", "하늘·땅·사람을 잇는 멋진 임금님이에요.", "왕자 · 대왕 · 여왕"], ["女", "계집 녀", "두 손을 곱게 모으고 앉은 모습이에요.", "여자 · 소녀 · 여아"], ["男", "사내 남", "밭(田)에서 힘(力)을 쓰는 씩씩한 모습이에요.", "남자 · 소년 · 남매"], ["父", "아비 부", "도구를 들고 가족을 지키는 든든한 아빠예요.", "부모 · 부자 · 조부"], ["母", "어미 모", "아기를 따뜻하게 안아 돌보는 엄마예요.", "부모 · 모자 · 이모"], ["子", "아들 자", "포대기에 싸인 귀여운 아기 모양이에요.", "왕자 · 모자 · 아들"], ["兄", "형 형", "입(口)을 열고 동생에게 말하는 큰형님이에요.", "형제 · 맏형 · 오빠"], ["弟", "아우 제", "차례대로 줄을 감은 모양처럼 막내 동생이에요.", "형제 · 남매 · 사제"], ["先", "먼저 선", "발을 앞으로 내디뎌 먼저 걸어가는 모습이에요.", "선생님 · 선배 · 먼저"], ["生", "날 생", "땅에서 새싹이 뾰족! 새로 태어나는 모양이에요.", "생일 · 학생 · 선생님"], ["學", "배울 학", "집 안에서 아이가 공부하며 배우는 모습이에요.", "학교 · 학생 · 수학"], ["校", "학교 교", "나무(木) 울타리 안에서 같이 공부하는 곳이에요.", "학교 · 교실 · 교문"], ["室", "집 실", "지붕(宀) 아래 도착해 쉬고 공부하는 방이에요.", "교실 · 침실 · 거실"], ["門", "문 문", "양쪽으로 여닫는 커다란 대문 모양이에요.", "대문 · 정문 · 교문"], ["東", "동녘 동", "나무(木) 사이로 아침 해(日)가 떠오르는 쪽이에요.", "동쪽 · 동해 · 동서"], ["西", "서녘 서", "해가 지고 새가 둥지에 들어가는 쪽이에요.", "서쪽 · 서해 · 동서"], ["南", "남녘 남", "따뜻한 바람이 불어오는 쪽을 가리켜요.", "남쪽 · 남해 · 강남"], ["北", "북녘 북", "두 사람이 등을 맞대고 추위를 막는 쪽이에요.", "북쪽 · 북극 · 남북"], ["國", "나라 국", "큰 울타리 안에서 모두가 함께 지키는 나라예요.", "한국 · 국가 · 국기"], ["韓", "나라 한", "아침 해가 환하게 떠오르는 우리나라 대한민국이에요.", "한국 · 한글 · 한복"]];
+  const HANJA_START = new Date(2026, 11, 28); // 2026-12-28 = Day 1 (日)
+  function getDayDiff(a, b) {
+    const ua = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate());
+    const ub = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate());
+    return Math.floor((ub - ua) / 86400000);
+  }
+  const todayHanjaIdx = ((getDayDiff(HANJA_START, now) % HANJA_LIST.length) + HANJA_LIST.length) % HANJA_LIST.length;
+  let viewHanjaIdx = todayHanjaIdx;
+
+  function renderHanja() {
+    const [ch, reading, tip, words] = HANJA_LIST[viewHanjaIdx];
+    const isToday = viewHanjaIdx === todayHanjaIdx;
+    document.getElementById("hanjaHeading").textContent =
+      (isToday ? "오늘의 8급 한자" : "8급 한자 복습") + ` · ${viewHanjaIdx + 1}/${HANJA_LIST.length}`;
+    document.getElementById("hanjaGlyph").textContent = ch;
+    document.getElementById("hanjaReading").textContent = reading;
+    document.getElementById("hanjaTip").textContent = tip;
+    document.getElementById("hanjaWords").textContent = "낱말: " + words;
+
+    const btn = document.getElementById("hanjaStampBtn");
+    const hk = cellKey(todayStr, "hanja");
+    const done = Boolean(localStorage.getItem(hk));
+    if (done) {
+      btn.classList.add("done");
+      btn.textContent = "오늘 한자 스티커 완료!";
+    } else {
+      btn.classList.remove("done");
+      btn.textContent = "다 배웠어요! 오늘 한자 스티커 콕";
+    }
+  }
+
+  document.getElementById("hanjaPrev").addEventListener("click", () => {
+    viewHanjaIdx = (viewHanjaIdx - 1 + HANJA_LIST.length) % HANJA_LIST.length;
+    renderHanja();
+  });
+  document.getElementById("hanjaNext").addEventListener("click", () => {
+    viewHanjaIdx = (viewHanjaIdx + 1) % HANJA_LIST.length;
+    renderHanja();
+  });
+  document.getElementById("hanjaToday").addEventListener("click", () => {
+    viewHanjaIdx = todayHanjaIdx;
+    renderHanja();
+  });
+  document.getElementById("hanjaStampBtn").addEventListener("click", () => {
+    const hk = cellKey(todayStr, "hanja");
+    const btn = document.getElementById("hanjaStampBtn");
+    if (!localStorage.getItem(hk)) {
+      localStorage.setItem(hk, chosenStamp);
+      playChime();
+      burst(btn);
+      render();
+    }
+    renderHanja();
+  });
+
+  renderHanja();
+
 })();
 </script>
 
