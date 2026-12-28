@@ -1090,6 +1090,97 @@ h1 {
   min-height: 18px;
 }
 
+
+/* Custom photo stamps */
+.tray-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.tray-head .tray-title { margin: 0 0 0 2px; }
+.photo-add-btn {
+  min-height: 32px;
+  padding: 0 11px;
+  border-radius: 10px;
+  border: 1.5px solid var(--coral);
+  background: var(--coral-bg);
+  color: var(--coral);
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.photo-add-btn:active { transform: scale(0.95); }
+.custom-stamps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.custom-stamps:empty { display: none; margin-top: 0; }
+.cstamp-wrap {
+  position: relative;
+  width: 50px; height: 50px;
+}
+.cstamp-btn {
+  width: 50px; height: 50px;
+  border-radius: 50%;
+  border: 2.5px solid var(--line);
+  padding: 2px;
+  background: var(--surface);
+  cursor: pointer;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.cstamp-btn.active {
+  border-color: #E06B50;
+  box-shadow: 0 4px 10px rgba(224,107,80,0.28);
+  transform: translateY(-2px);
+}
+.cstamp-img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+  pointer-events: none;
+}
+.cstamp-del {
+  position: absolute;
+  top: -4px; right: -4px;
+  width: 19px; height: 19px;
+  border-radius: 50%;
+  border: 1.5px solid var(--surface);
+  background: #3B332B;
+  color: #FFFFFF;
+  font-size: 12px;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.slot img.stamp-photo {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+@media (min-width: 560px) {
+  .slot img.stamp-photo { width: 42px; height: 42px; }
+}
+.photo-status {
+  font-size: 12px;
+  color: var(--ink-sub);
+  margin-top: 6px;
+  min-height: 14px;
+}
+
 /* Confetti layer */
 .confetti {
   position: fixed;
@@ -1138,8 +1229,14 @@ h1 {
   </section>
 
   <section class="tray" aria-label="스티커 고르기">
-    <div class="tray-title">도장 고르기</div>
+    <div class="tray-head">
+      <div class="tray-title">도장 고르기</div>
+      <label class="photo-add-btn" for="customStampInput">+ 사진 도장</label>
+      <input id="customStampInput" type="file" accept="image/*" style="display:none">
+    </div>
     <div class="stamps" id="stampTray"></div>
+    <div class="custom-stamps" id="customStampTray"></div>
+    <div class="photo-status" id="photoStampStatus"></div>
   </section>
 
   <section class="hanja-card" aria-label="오늘의 한자">
@@ -1492,8 +1589,8 @@ h1 {
         if (!day.inMonth) btn.style.opacity = "0.55";
         btn.setAttribute("aria-label", `${day.dayNum}일 ${book.title}`);
 
-        if (saved && STAMPS[saved]) {
-          btn.innerHTML = STAMPS[saved];
+        if (saved) {
+          btn.innerHTML = stampMarkup(saved);
         } else {
           btn.innerHTML = `<span class="ghost-dot"></span>`;
         }
@@ -1507,7 +1604,7 @@ h1 {
           } else {
             localStorage.setItem(key, chosenStamp);
             btn.classList.add("stamped", "pop");
-            btn.innerHTML = STAMPS[chosenStamp];
+            btn.innerHTML = stampMarkup(chosenStamp);
             playChime();
             burst(btn);
             setTimeout(() => btn.classList.remove("pop"), 380);
@@ -1555,6 +1652,140 @@ h1 {
     sessionStorage.setItem("soundOn", soundOn ? "1" : "0");
     renderSoundIcon();
   });
+
+
+  // --- Custom photo stamps (kept locally under cp:<id>) ---
+  function loadCustomStamps() {
+    const out = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("cp:")) {
+        const val = localStorage.getItem(k);
+        if (val && val.startsWith("data:image/")) out.push({ id: k, url: val });
+      }
+    }
+    out.sort((a, b) => a.id.localeCompare(b.id));
+    return out;
+  }
+
+  function stampMarkup(key) {
+    if (!key) return `<span class="ghost-dot"></span>`;
+    if (STAMPS[key]) return STAMPS[key];
+    if (key.startsWith("cp:")) {
+      const url = localStorage.getItem(key);
+      if (url && url.startsWith("data:image/")) {
+        return `<img class="stamp-photo" src="${url}" alt="사진 도장">`;
+      }
+    }
+    return STAMPS.star;
+  }
+
+  function renderCustomStampTray() {
+    const wrap = document.getElementById("customStampTray");
+    wrap.innerHTML = "";
+    const items = loadCustomStamps();
+    items.forEach((it) => {
+      const holder = document.createElement("div");
+      holder.className = "cstamp-wrap";
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cstamp-btn" + (chosenStamp === it.id ? " active" : "");
+      btn.setAttribute("aria-label", "내 사진 도장 선택");
+      const img = document.createElement("img");
+      img.className = "cstamp-img";
+      img.src = it.url;
+      img.alt = "사진 도장";
+      btn.appendChild(img);
+      btn.addEventListener("click", () => {
+        chosenStamp = it.id;
+        sessionStorage.setItem("chosenStamp", it.id);
+        renderStampTray();
+        renderCustomStampTray();
+      });
+
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "cstamp-del";
+      del.setAttribute("aria-label", "사진 도장 삭제");
+      del.textContent = "×";
+      del.addEventListener("click", (e) => {
+        e.stopPropagation();
+        localStorage.removeItem(it.id);
+        if (chosenStamp === it.id) {
+          chosenStamp = "star";
+          sessionStorage.setItem("chosenStamp", "star");
+        }
+        renderStampTray();
+        renderCustomStampTray();
+        render();
+      });
+
+      holder.appendChild(btn);
+      holder.appendChild(del);
+      wrap.appendChild(holder);
+    });
+  }
+
+  function resizeImageToStampDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = reject;
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = reject;
+        img.onload = () => {
+          const size = 128;
+          const canvas = document.createElement("canvas");
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext("2d");
+          // Center square crop
+          const side = Math.min(img.width, img.height);
+          const sx = (img.width - side) / 2;
+          const sy = (img.height - side) / 2;
+          ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+          resolve(canvas.toDataURL("image/jpeg", 0.78));
+        };
+        img.src = String(reader.result || "");
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  document.getElementById("customStampInput").addEventListener("change", async (ev) => {
+    const file = ev.target.files && ev.target.files[0];
+    const status = document.getElementById("photoStampStatus");
+    if (!file) return;
+    try {
+      const dataUrl = await resizeImageToStampDataUrl(file);
+      const id = "cp:" + Date.now().toString(36) + Math.random().toString(36).slice(2, 4);
+      localStorage.setItem(id, dataUrl);
+      chosenStamp = id;
+      sessionStorage.setItem("chosenStamp", id);
+      status.textContent = "사진 도장 추가 완료! 동그라미를 눌러 찍어 보세요.";
+      renderStampTray();
+      renderCustomStampTray();
+    } catch (_) {
+      status.textContent = "저장 공간이 부족하거나 사진 형식을 읽지 못했어요.";
+    }
+    ev.target.value = "";
+  });
+
+  // Override renderStampTray click so custom tray highlights clear properly
+  const _origRenderStampTray = renderStampTray;
+  renderStampTray = function() {
+    _origRenderStampTray();
+    const btns = document.querySelectorAll("#stampTray .stamp-pick");
+    btns.forEach((b) => {
+      b.addEventListener("click", () => {
+        if (typeof renderCustomStampTray === "function") renderCustomStampTray();
+      });
+    });
+  };
+
+  renderStampTray();
+  renderCustomStampTray();
 
   renderSoundIcon();
   renderStampTray();
@@ -1919,7 +2150,7 @@ h1 {
 
 
   // --- Backup export / import ---
-  const ALLOWED_PREFIXES = ["s:", "r:", "bk:", "g:"];
+  const ALLOWED_PREFIXES = ["s:", "r:", "bk:", "g:", "cp:"];
   document.getElementById("exportBtn").addEventListener("click", () => {
     const data = {};
     for (let i = 0; i < localStorage.length; i++) {
@@ -1960,6 +2191,7 @@ h1 {
         render();
         renderHanja();
         renderBooks();
+        if (typeof renderCustomStampTray === 'function') renderCustomStampTray();
       } catch (_) {
         document.getElementById("backupStatus").textContent = "파일 형식을 확인해 주세요.";
       }
