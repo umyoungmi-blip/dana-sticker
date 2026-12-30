@@ -969,6 +969,181 @@ h1 {
 }
 .goal-btn:active { transform: scale(0.9); }
 
+/* Todo card */
+.todo-card {
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: 20px;
+  padding: 14px 14px 12px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.todo-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.todo-title {
+  margin: 0;
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: 18px;
+  color: var(--ink);
+}
+.todo-head-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.todo-count {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mint);
+  background: var(--mint-bg);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.todo-clear-btn {
+  border: 1.5px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  font-family: Pretendard, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.todo-clear-btn:active { transform: scale(0.95); }
+.todo-form {
+  display: flex;
+  gap: 6px;
+}
+.todo-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 2px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: Pretendard, sans-serif;
+  font-size: 14px;
+  padding: 0 12px;
+  outline: none;
+}
+.todo-input:focus { border-color: var(--mint); }
+.todo-add-btn {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--mint);
+  color: #fff;
+  font-family: Jua, Pretendard, sans-serif;
+  font-size: 15px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.todo-add-btn:active { transform: scale(0.95); }
+.todo-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.todo-chip {
+  border: 1.5px dashed var(--line);
+  background: transparent;
+  color: var(--muted);
+  font-family: Pretendard, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.todo-chip:active { transform: scale(0.95); background: var(--mint-bg); color: var(--mint); }
+.todo-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.todo-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background: var(--bg);
+  transition: opacity 0.15s ease, background 0.15s ease;
+}
+.todo-item.done {
+  background: var(--mint-bg);
+  border-color: transparent;
+}
+.todo-check {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  background: transparent;
+  padding: 2px 0;
+  text-align: left;
+  cursor: pointer;
+  color: var(--ink);
+  font-family: Pretendard, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.todo-box {
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  border-radius: 9px;
+  border: 2px solid var(--line);
+  background: var(--surface);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 900;
+}
+.todo-item.done .todo-box {
+  background: var(--mint);
+  border-color: var(--mint);
+}
+.todo-item.done .todo-label {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.todo-del {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 16px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.todo-del:active { background: var(--coral-bg); color: var(--coral); }
+.todo-empty {
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+  padding: 12px 6px;
+}
+
 /* Backup card */
 .backup-card {
   background: var(--surface);
@@ -1237,6 +1412,28 @@ h1 {
     <div class="stamps" id="stampTray"></div>
     <div class="custom-stamps" id="customStampTray"></div>
     <div class="photo-status" id="photoStampStatus"></div>
+  </section>
+
+  <section class="todo-card" aria-label="오늘의 투두리스트">
+    <div class="todo-head">
+      <h2 class="todo-title">오늘의 투두리스트</h2>
+      <div class="todo-head-right">
+        <span class="todo-count" id="todoCount">0 / 0 완료</span>
+        <button class="todo-clear-btn" id="todoClearDoneBtn" type="button" style="display:none">완료 지우기</button>
+      </div>
+    </div>
+    <form class="todo-form" id="todoForm">
+      <input class="todo-input" id="todoInput" type="text" maxlength="60" placeholder="오늘 할 일을 적어 보세요 (예: 책가방 정리)">
+      <button class="todo-add-btn" type="submit">추가</button>
+    </form>
+    <div class="todo-chips" id="todoChips" aria-label="자주 쓰는 할 일">
+      <button class="todo-chip" type="button" data-text="책가방·연필 정리">+ 책가방 정리</button>
+      <button class="todo-chip" type="button" data-text="일기 한 줄 쓰기">+ 일기 한 줄</button>
+      <button class="todo-chip" type="button" data-text="소리 내어 책 읽기">+ 책 소리내어 읽기</button>
+      <button class="todo-chip" type="button" data-text="물 3컵 마시기">+ 물 3컵</button>
+      <button class="todo-chip" type="button" data-text="양치·정리정돈">+ 양치·정리</button>
+    </div>
+    <div class="todo-list" id="todoList"></div>
   </section>
 
   <section class="hanja-card" aria-label="오늘의 한자">
@@ -2150,7 +2347,7 @@ h1 {
 
 
   // --- Backup export / import ---
-  const ALLOWED_PREFIXES = ["s:", "r:", "bk:", "g:", "cp:"];
+  const ALLOWED_PREFIXES = ["s:", "r:", "bk:", "g:", "cp:", "td:"];
   document.getElementById("exportBtn").addEventListener("click", () => {
     const data = {};
     for (let i = 0; i < localStorage.length; i++) {
@@ -2191,6 +2388,7 @@ h1 {
         render();
         renderHanja();
         renderBooks();
+        renderTodos();
         if (typeof renderCustomStampTray === 'function') renderCustomStampTray();
       } catch (_) {
         document.getElementById("backupStatus").textContent = "파일 형식을 확인해 주세요.";
@@ -2246,6 +2444,120 @@ h1 {
   }
   document.getElementById("quizNextBtn").addEventListener("click", loadQuiz);
   loadQuiz();
+
+  // --- Today's To-Do List ---
+  const todoForm = document.getElementById("todoForm");
+  const todoInput = document.getElementById("todoInput");
+  const todoList = document.getElementById("todoList");
+  const todoCount = document.getElementById("todoCount");
+  const todoClearDoneBtn = document.getElementById("todoClearDoneBtn");
+
+  function loadTodos() {
+    const items = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("td:")) {
+        try {
+          const obj = JSON.parse(localStorage.getItem(k) || "{}");
+          if (obj && typeof obj.text === "string" && obj.text.trim()) {
+            items.push({ key: k, text: obj.text.trim(), done: Boolean(obj.done), ts: Number(obj.ts) || 0 });
+          }
+        } catch (_) {}
+      }
+    }
+    items.sort((a, b) => (Number(a.done) - Number(b.done)) || (a.ts - b.ts));
+    return items;
+  }
+
+  function addTodo(raw) {
+    const text = String(raw || "").trim();
+    if (!text) return;
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    localStorage.setItem("td:" + id, JSON.stringify({ text, done: false, ts: Date.now() }));
+    renderTodos();
+  }
+
+  function renderTodos() {
+    const items = loadTodos();
+    const doneCnt = items.filter((it) => it.done).length;
+    todoCount.textContent = `${doneCnt} / ${items.length} 완료`;
+    todoClearDoneBtn.style.display = doneCnt > 0 ? "inline-flex" : "none";
+    todoList.innerHTML = "";
+    if (items.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "todo-empty";
+      empty.textContent = "오늘 할 일을 추가하거나 위 버튼을 톡 눌러 보세요!";
+      todoList.appendChild(empty);
+      return;
+    }
+    items.forEach((it) => {
+      const row = document.createElement("div");
+      row.className = "todo-item" + (it.done ? " done" : "");
+
+      const chk = document.createElement("button");
+      chk.type = "button";
+      chk.className = "todo-check";
+      chk.setAttribute("aria-pressed", String(it.done));
+
+      const box = document.createElement("span");
+      box.className = "todo-box";
+      box.textContent = it.done ? "✓" : "";
+
+      const label = document.createElement("span");
+      label.className = "todo-label";
+      label.textContent = it.text;
+
+      chk.appendChild(box);
+      chk.appendChild(label);
+      chk.addEventListener("click", () => {
+        const nextDone = !it.done;
+        localStorage.setItem(it.key, JSON.stringify({ text: it.text, done: nextDone, ts: it.ts }));
+        if (nextDone) {
+          playChime();
+          burst(box);
+        }
+        renderTodos();
+      });
+
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "todo-del";
+      del.setAttribute("aria-label", `${it.text} 지우기`);
+      del.textContent = "×";
+      del.addEventListener("click", () => {
+        localStorage.removeItem(it.key);
+        renderTodos();
+      });
+
+      row.appendChild(chk);
+      row.appendChild(del);
+      todoList.appendChild(row);
+    });
+  }
+
+  todoForm.addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const val = todoInput.value.trim();
+    if (!val) return;
+    addTodo(val);
+    todoInput.value = "";
+    todoInput.focus();
+  });
+
+  document.getElementById("todoChips").addEventListener("click", (ev) => {
+    const chip = ev.target.closest(".todo-chip");
+    if (!chip) return;
+    addTodo(chip.getAttribute("data-text") || "");
+  });
+
+  todoClearDoneBtn.addEventListener("click", () => {
+    loadTodos().forEach((it) => {
+      if (it.done) localStorage.removeItem(it.key);
+    });
+    renderTodos();
+  });
+
+  renderTodos();
 
 })();
 </script>
